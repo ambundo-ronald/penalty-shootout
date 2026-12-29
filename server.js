@@ -55,17 +55,21 @@ async function main() {
   const app = express();
 
   // A match created on this computer via localhost still needs a link phones can open.
-  const linkFor = (host, code) => {
+  // Behind a hosting service's proxy, the public address is in the forwarded headers.
+  const linkFor = (headers, code) => {
+    const first = (name) => String(headers[name] || '').split(',')[0].trim();
+    const host = first('x-forwarded-host') || headers.host;
+    const publicScheme = first('x-forwarded-proto') === 'https' ? 'https' : scheme;
     const local = !host || /^(localhost|127\.|\[::1\])/.test(host);
     const reachable = local && addresses[0] ? `${addresses[0]}:${port}` : host;
-    return `${scheme}://${reachable}/?room=${code}`;
+    return `${publicScheme}://${reachable}/?room=${code}`;
   };
 
   app.disable('x-powered-by');
   app.get('/qr.svg', async (req, res) => {
     const code = String(req.query.code || '');
     if (!/^[A-Z0-9]{4}$/.test(code)) return res.sendStatus(400);
-    const svg = await QRCode.toString(linkFor(req.headers.host, code), { type: 'svg', margin: 2 });
+    const svg = await QRCode.toString(linkFor(req.headers, code), { type: 'svg', margin: 2 });
     res.type('svg').send(svg);
   });
   app.use(express.static(path.join(__dirname, 'public')));

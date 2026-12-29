@@ -39,6 +39,14 @@ There is no warning over plain http, but phone browsers block motion sensors the
 
 Example: `node server.js --https --port 8080 --https-port 8443`
 
+## Put it online
+
+To play without a computer running at home, or from different networks:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ambundo-ronald/penalty-shootout)
+
+Render gives it an `https://` address, so shake-to-kick works with no certificate warning. On the free plan the server sleeps when unused, so the first visit can take about a minute, and matches in progress are lost if it restarts.
+
 ## How to play
 
 Your goal is always at the bottom of your screen. You swap roles after every shot.

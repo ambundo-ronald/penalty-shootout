@@ -2,6 +2,7 @@
   "name": "penalty-shootout",
   "version": "1.0.0",
   "description": "Two-player penalty shootout for phones on the same Wi-Fi network",
+  "license": "MIT",
   "private": true,
   "main": "server.js",
   "engines": {

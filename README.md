@@ -69,3 +69,7 @@ If a phone loses Wi-Fi, the match pauses and its place is held for 2 minutes. It
 | `test/` | `npm test` |
 
 To change the feel, edit the "Tuning knobs" at the top of `public/physics.js` (ball and keeper speed) and `public/controls.js` (shake and swipe sensitivity). The goal limit and timings are in `DEFAULTS` in `lib/match.js`. Restart the server and reload the phones after a change.
+
+## License
+
+[MIT](LICENSE)

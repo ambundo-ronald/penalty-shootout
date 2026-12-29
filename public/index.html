@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12301f">
+<title>Penalty Shootout</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f6f3e8' stroke='%2312301f' stroke-width='3'/><path d='M16 9l6.5 4.7-2.5 7.6h-8l-2.5-7.6z' fill='%2312301f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="game" hidden>
+  <header class="board">
+    <div class="side" id="side-me"><span class="who">You</span><b class="score">0</b><span class="pips"></span></div>
+    <div class="side" id="side-them"><span class="who">Them</span><b class="score">0</b><span class="pips"></span></div>
+  </header>
+  <div class="stage">
+    <canvas id="pitch" aria-label="Football pitch"></canvas>
+    <p id="shout" aria-live="assertive"></p>
+  </div>
+  <footer class="cue">
+    <div aria-live="polite">
+      <strong id="cue-role"></strong>
+      <span id="cue-how"></span>
+    </div>
+    <button id="motion-game" class="small primary" data-motion hidden>Turn on shake</button>
+    <button id="sound" class="small" aria-pressed="true">Sound on</button>
+    <button id="leave" class="small">End</button>
+  </footer>
+</main>
+
+<section class="screen" id="lobby">
+  <h1>Penalty<br>Shootout</h1>
+  <p class="lede">Two phones, one Wi&#8209;Fi network. First to 10 goals.</p>
+  <p class="notice" id="lobby-notice" role="status" hidden></p>
+  <div class="stack" id="lobby-actions">
+    <button class="primary" id="create">Create match</button>
+    <button id="show-join">Join with a code</button>
+  </div>
+  <div class="motion">
+    <button data-motion hidden>Allow motion for shake-to-kick</button>
+    <p data-motion-status></p>
+  </div>
+</section>
+
+<section class="screen" id="join" hidden>
+  <h2>Enter the code</h2>
+  <p class="notice" id="join-notice" role="status" hidden></p>
+  <output class="code" id="code-entry" aria-live="polite"></output>
+  <div class="keypad" id="keypad"></div>
+  <div class="stack">
+    <button class="primary" id="join-go" disabled>Join match</button>
+    <button id="join-back">Back</button>
+  </div>
+</section>
+
+<section class="screen" id="waiting" hidden>
+  <h2>Waiting for player 2</h2>
+  <p>They can scan this, or join with the code.</p>
+  <img id="qr" alt="QR code that opens this match" width="200" height="200">
+  <output class="code" id="wait-code"></output>
+  <p class="link" id="wait-link"></p>
+  <div class="motion">
+    <button data-motion hidden>Allow motion for shake-to-kick</button>
+    <p data-motion-status></p>
+  </div>
+  <div class="stack"><button id="cancel">Cancel</button></div>
+</section>
+
+<section class="screen veil" id="pause" hidden>
+  <h2 id="pause-title"></h2>
+  <p id="pause-text"></p>
+  <div class="stack"><button id="pause-leave">End match</button></div>
+</section>
+
+<section class="screen veil" id="over" hidden>
+  <h2 id="over-title"></h2>
+  <p class="final"><span id="final-me"></span><i>to</i><span id="final-them"></span></p>
+  <p id="over-text"></p>
+  <div class="stack">
+    <button class="primary" id="rematch">Rematch</button>
+    <button id="end">End</button>
+  </div>
+</section>
+
+<div id="rotate"><p>Turn your phone upright to play.</p></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="physics.js"></script>
+<script src="sound.js"></script>
+<script src="pitch.js"></script>
+<script src="controls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

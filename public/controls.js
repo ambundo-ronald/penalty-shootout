@@ -12,12 +12,12 @@ const Controls = (() => {
   const SHAKE_FULL = 42;       // m/s² for full power
   const SHAKE_WINDOW = 160;    // ms to look for the peak once a shake starts
   const FULL_TILT = 28;        // degrees of tilt that aim at the post
-  const SWIPE_MIN = 36;        // px before a movement counts as a swipe
-  const SWIPE_SLOW = 0.4;      // px/ms: slowest dive
-  const SWIPE_FAST = 2.4;      // px/ms: fastest dive
+  const SWIPE_MIN = 24;        // px before a movement counts as a swipe
+  const SWIPE_SLOW = 0.2;      // px/ms: this or slower is the slowest dive
+  const SWIPE_FAST = 1.8;      // px/ms: fastest dive
 
   let mode = 'off';            // 'kick' | 'keep' | 'off'
-  let handlers = { kick() {}, dive() {} };
+  let handlers = { kick() {}, dive() {}, idleSwipe() {} };
 
   /* ---------- Motion sensors ---------- */
 
@@ -140,16 +140,21 @@ const Controls = (() => {
     };
   }
 
+  // Any clear movement is a dive, however slow. Speed only decides how quick and far it is.
   function trySwipe(released) {
     const now = performance.now();
-    const recent = touch.trail.filter((s) => s.t > now - 120);
-    const a = recent[0] || touch.trail[touch.trail.length - 1];
-    const dx = touch.x - a.x;
-    const dy = touch.y - a.y;
+    const from = touch.trail[0];
+    const dx = touch.x - from.x;
+    const dy = touch.y - from.y;
     const len = Math.hypot(dx, dy);
     if (len < (released ? SWIPE_MIN / 2 : SWIPE_MIN)) return;
-    const speed = len / Math.max(8, now - a.t);
-    if (!released && speed < SWIPE_SLOW) return;
+    // Use the latest movement: the finger rests for a moment when it first lands.
+    const last = touch.trail.slice(-3);
+    let speed = 0;
+    for (let i = 1; i < last.length; i++) {
+      const step = Math.hypot(last[i].x - last[i - 1].x, last[i].y - last[i - 1].y);
+      speed = Math.max(speed, step / Math.max(8, last[i].t - last[i - 1].t));
+    }
     mode = 'off';
     handlers.dive(dx / len, clamp((speed - SWIPE_SLOW) / (SWIPE_FAST - SWIPE_SLOW), 0, 1));
   }
@@ -160,7 +165,7 @@ const Controls = (() => {
       touch.x = e.clientX;
       touch.y = e.clientY;
       touch.trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-      if (touch.trail.length > 40) touch.trail.shift();
+      if (touch.trail.length > 80) touch.trail.splice(1, 1);   // keep the starting point
     };
     el.addEventListener('pointerdown', (e) => {
       if (touch) return;
@@ -178,6 +183,7 @@ const Controls = (() => {
       if (!touch || e.pointerId !== touch.id) return;
       track(e);
       if (mode === 'keep') trySwipe(true);
+      else if (mode === 'off' && Math.hypot(touch.x - touch.x0, touch.y - touch.y0) > SWIPE_MIN) handlers.idleSwipe();
       const aim = pull();
       touch = null;
       if (aim) fireKick(aim.dir, aim.power);

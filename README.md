@@ -53,7 +53,7 @@ Your goal is always at the bottom of your screen. You swap roles after every sho
 
 - **Kick by shaking:** tilt left or right to aim (a marker shows where), then shake. A harder shake is a faster shot.
 - **Kick by dragging:** pull back on the pitch and release, like a slingshot. A longer pull is a faster shot. This always works, even with shake on.
-- **Keep goal:** swipe left, up or right once the ball is kicked. A faster swipe dives quicker and further. You get one dive per shot, and swipes before the kick do not count.
+- **Keep goal:** swipe left, up or right once the ball is kicked. Any swipe on the pitch makes your keeper dive; a faster one dives quicker and further. You get one dive per shot, and swipes before the kick do not count.
 
 If a phone loses Wi-Fi, the match pauses and its place is held for 2 minutes. It reconnects by itself. If the tab was closed, open the address again and join with the same code. A shot in the air when someone drops is retaken.
 

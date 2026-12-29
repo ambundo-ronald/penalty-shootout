@@ -127,7 +127,7 @@
     const kicking = state.kicker === state.you;
     $('cue-role').textContent = kicking ? 'You kick' : 'You keep goal';
     $('cue-how').textContent = !kicking
-      ? 'Swipe left, up or right when they shoot.'
+      ? 'Wait for the kick, then swipe left, up or right.'
       : Controls.motion === 'on'
         ? 'Tilt to aim, shake to shoot. Or pull back and release.'
         : 'Pull back on the pitch, then release.';
@@ -203,7 +203,9 @@
     if (!state) return;
     Pitch.shoot(shot);
     Sound.play('kick');
-    Controls.setMode(state.kicker === state.you ? 'off' : 'keep');
+    const keeping = state.kicker !== state.you;
+    Controls.setMode(keeping ? 'keep' : 'off');
+    if (keeping) $('cue-role').textContent = 'Swipe now!';
   });
 
   socket.on('dive', (d) => Pitch.dive(d));
@@ -292,6 +294,11 @@
   Controls.on({
     // Socket.IO would queue these while offline and replay them later, so check first.
     kick: (dir, power) => { Controls.setMode('off'); if (socket.connected) socket.emit('kick', { dir, power }); },
+    idleSwipe: () => {
+      if (state && state.phase === 'aiming' && state.kicker !== state.you) {
+        $('cue-how').textContent = 'Too early. Swipe after the ball is kicked.';
+      }
+    },
     dive: (dir, speed) => { if (socket.connected) socket.emit('dive', { dir, speed }); },
   });
   Pitch.init($('pitch'));
